@@ -72,16 +72,18 @@ h1{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;color:white;text-trans
 .title-row{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
 .title-icon{color:var(--rose);flex-shrink:0}
 .title-text{color:#c084fc;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
-.description{color:var(--muted);font-size:.875rem;line-height:1.625;max-width:28rem}
-@media(min-width:768px){.description{font-size:1rem}}
+.about-command{color:#e5e7eb;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.75rem;margin:0 0 1rem;padding-top:.75rem}
+.about-command span{color:var(--emerald)}
+.description{color:#d1d5db;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.8rem;line-height:1.7;max-width:28rem}
+@media(min-width:768px){.description{font-size:.9rem}}
 
 /* terminal box */
-.terminal{background:rgba(0,0,0,.5);border-radius:.75rem;padding:1rem;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.75rem;color:var(--muted);border:1px solid rgba(255,255,255,.04);position:relative;overflow:hidden;margin-bottom:2rem}
-.terminal-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rose)}
-.terminal-line{color:var(--rose);margin-bottom:4px}
-.terminal-output{margin-bottom:2px}
+.terminal{background:none;border-radius:0;padding:0;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.8rem;color:#d1d5db;border:0;position:relative;overflow:hidden;margin-bottom:2rem}
+.terminal-bar{display:none}
+.terminal-line{color:#e5e7eb;margin-bottom:4px}
+.terminal-output{color:#d1d5db;margin-bottom:2px}
 .terminal-highlight{color:#34d399}
-.terminal-cursor{color:var(--rose);animation:pulse 1s step-end infinite}
+.terminal-cursor{color:#34d399;animation:pulse 1s step-end infinite}
 
 /* social links */
 .social-links{display:flex;gap:.75rem;flex-wrap:wrap}
@@ -213,19 +215,20 @@ h1{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;color:white;text-trans
           </div>
           <h1>pumkin</h1>
           <div class="title-row">
-            <svg class="icon-sm title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
-            <span class="title-text">Offensive Security Specialist</span>
-          </div>
+             <svg class="icon-sm title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
+             <span class="title-text">Offensive Security Specialist</span>
+           </div>
+           <p class="about-command"><span>[root@arch] ~ #</span> cat aboutme.txt</p>
          </div>
          <p class="description">Aspiring Penetration Tester and Red Teamer. Completed a BSc in Computer Science and now pursuing an MSc in Cybersecurity. Actively grinding on HackTheBox and participating in online and real-time CTFs to strengthen my skills in web application exploitation, network pivoting, and realistic adversarial simulations. Currently working toward my CPTS certification.</p>
       </div>
       <div class="profile-bottom">
         <div class="terminal">
           <div class="terminal-bar"></div>
-          <p class="terminal-line">root@kali:~# nc -lnvp 4444</p>
+          <p class="terminal-line"><span class="terminal-highlight">[root@arch] ~ #</span> nc -lnvp 4444</p>
           <p class="terminal-output">listening on [any] 4444 ...</p>
           <p class="terminal-output">connect to [10.10.14.7] from (UNKNOWN) [10.10.14.23] 49812</p>
-          <p><span class="terminal-highlight">root@target:/tmp# </span><span class="terminal-cursor">_</span></p>
+          <p><span class="terminal-highlight">root@target:/tmp# </span><span class="terminal-cursor">█</span></p>
         </div>
         <div class="social-links">
           <a href="https://github.com/andreix341" target="_blank" rel="noopener noreferrer" class="social-link" title="GitHub"><i class="fab fa-github text-xl"></i></a>
