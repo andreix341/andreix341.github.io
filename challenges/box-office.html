@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#030305"/>
+<title>Box Office - Challenge Write Up | pumkin</title>
+<meta name="description" content="Box Office file forensics challenge write up: recovering an embedded ELF from an MP4 and solving a Sokoban-style game."/>
+<link rel="icon" href="../cat.png"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#030305;--border:rgba(255,255,255,.06);--text:#fafafa;--muted:#9ca3af;--dim:#6b7280;--purple:#c084fc;--emerald:#34d399}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden;position:relative}body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:60px 60px;z-index:0;pointer-events:none}.cyber-grid{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}.cyber-grid::before{content:'';position:absolute;width:100%;height:100%;background:radial-gradient(circle at 50% 0%,rgba(168,85,247,.08),transparent 50%)}
+main{position:relative;z-index:1;min-height:100vh;width:100%;padding:2rem .75rem}@media(min-width:768px){main{padding:3rem 1rem}}.max-w{max-width:80rem;width:100%;margin:0 auto}.nav-row{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}.back-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--muted);text-decoration:none;font-family:monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}.back-btn:hover{color:#c084fc;border-color:rgba(168,85,247,.5)}.back-btn.active{color:#fff;border-color:#a855f7;background:rgba(168,85,247,.15)}.icon-sm{width:14px;height:14px}.panel{background:#0a0b0f;border:1px solid var(--border);border-radius:1rem;overflow:hidden}.writeup-body{padding:1.25rem;max-width:none;margin:0 auto}@media(min-width:768px){.writeup-body{padding:2rem}}.meta{color:var(--dim);font-size:.75rem;font-family:monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem}h1{font-size:1.75rem;font-weight:800;text-transform:uppercase;margin-bottom:1.5rem}@media(min-width:768px){h1{font-size:2.5rem}}h2{font-size:1.25rem;color:var(--purple);margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}p,li{color:var(--muted);font-size:.95rem;line-height:1.75}p{margin-bottom:1rem}ul,ol{margin:0 0 1rem 1.25rem}li{margin-bottom:.25rem}strong{color:var(--text)}blockquote{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--purple);color:var(--muted)}code{font-family:monospace;font-size:.85rem;background:rgba(168,85,247,.1);color:var(--purple);padding:2px 6px;border-radius:6px}pre{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:.75rem;padding:1rem;margin:1rem 0;font:.8rem/1.6 monospace;color:var(--emerald);white-space:pre-wrap;overflow-wrap:anywhere}.evidence-image{display:block;max-width:100%;height:auto;margin:1rem auto;border:1px solid var(--border);border-radius:.75rem}.info-grid{display:grid;grid-template-columns:1fr;gap:.75rem;margin:1rem 0}@media(min-width:768px){.info-grid{grid-template-columns:repeat(3,1fr)}}.info-cell{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:.75rem;padding:1rem}.lbl{color:var(--dim);font:.65rem monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.25rem}.val{font-size:.9rem;font-weight:600}.tag{display:inline-block;padding:2px 10px;border-radius:9999px;font:.7rem monospace;letter-spacing:.1em;text-transform:uppercase}.tag-medium{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fbbf24}.tag-forensics{background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);color:var(--purple)}.footer{text-align:center;padding-top:3rem;color:var(--dim);font:10px monospace;letter-spacing:.15em;text-transform:uppercase}
+</style>
+</head>
+<body><div class="cyber-grid"></div><main><div class="max-w">
+<div class="nav-row"><a href="../challenges.html" class="back-btn active"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Challenges</a><a href="../writeups.html" class="back-btn">Machines</a><a href="../index.html" class="back-btn">Home</a></div>
+<div class="panel"><div class="writeup-body"><p class="meta">file forensics / medium</p><h1>Advent of Cyber 2: Box Office</h1>
+<div class="info-grid"><div class="info-cell"><div class="lbl">Type</div><div class="val"><span class="tag tag-forensics">File Forensics</span></div></div><div class="info-cell"><div class="lbl">Difficulty</div><div class="val"><span class="tag tag-medium">Medium</span></div></div><div class="info-cell"><div class="lbl">Focus</div><div class="val">MP4 and ELF analysis</div></div></div>
+
+<h2>Word Travels Fast</h2><p>By morning, the whole diner knew. Somebody had finally beaten the game, and the name on the relay was exactly the one Sheriff Hashley had always muttered about.</p><p>Then the TV over the counter cut out mid-forecast. Static, then a grin nobody in Cypher Creek needed introducing. The Bandit Yeti, broadcasting from the top of Mt. Ransommit, had a message for the five of you.</p><blockquote><strong>“One careless click, and down you all fell,<br/>Now stuck on my mountain, and freezing as well.<br/>The trail to the top is a gate that I guard,<br/>And the key that you crave, I have hidden it hard.<br/>But I'm feeling quite festive, so here is your start:<br/>This humble little message is hiding a part.<br/>So look deep within, it's the game that we play.<br/>I'll see you up top, or not, either way.”</strong></blockquote><p>Hashley had already pulled a copy off the diner's feed. She slid it across the counter.</p><blockquote><strong>“He's never sent one of these before. Means you got under his fur.”</strong></blockquote><p>Whatever he's hiding, it's in that tape. Find it, and you're another 100m up the mountain.</p>
+
+<h2>Your Objective</h2><ul><li>☐ The Yeti swears his message holds the key to the climb. Find it.</li><li>☐ Recover his code and submit it below to earn your provision.</li></ul>
+
+<h2>Metadata Analysis</h2><p>There is just an MP4 file to analyze.</p><p>Let's first look at the metadata using <code>exiftool</code>:</p><pre>File Name                       : challenge-1794812965658.mp4
+Directory                       : .
+File Size                       : 9.9 MB
+File Modification Date/Time     : 2026:12:05 20:08:11+02:00
+File Access Date/Time           : 2026:12:05 20:11:02+02:00
+File Inode Change Date/Time     : 2026:12:05 20:09:49+02:00
+File Permissions                : -rw-r--r--
+File Type                       : MP4
+File Type Extension             : mp4
+MIME Type                       : video/mp4
+Major Brand                     : MP4 Base Media v1 [IS0 14496-12:2003]
+Minor Version                   : 0.2.0
+Compatible Brands               : isom, iso2, avc1, mp41
+Movie Header Version            : 0
+Create Date                     : 0000:00:00 00:00:00
+Modify Date                     : 0000:00:00 00:00:00
+Time Scale                      : 1000
+Duration                        : 0:00:46
+Preferred Rate                  : 1
+Preferred Volume               : 100.00%
+Preview Time                    : 0 s
+Preview Duration                : 0 s
+Poster Time                     : 0 s
+Selection Time                  : 0 s
+Selection Duration              : 0 s
+Current Time                    : 0 s
+Next Track ID                  : 3
+Track Header Version            : 0
+Track Create Date               : 0000:00:00 00:00:00
+Track Modify Date               : 0000:00:00 00:00:00
+Track ID                        : 1
+Track Duration                  : 0:00:46
+Track Layer                     : 0
+Track Volume                    : 0.00%
+Image Width                     : 1920
+Image Height                    : 1080
+Graphics Mode                   : srcCopy
+Op Color                       : 0 0 0
+Compressor ID                   : avc1
+Source Image Width              : 1920
+Source Image Height             : 1080
+X Resolution                    : 72
+Y Resolution                    : 72
+Compressor Name                 : Lavc62.28.102 libx264
+Bit Depth                       : 24
+Buffer Size                     : 0
+Max Bitrate                     : 1540672
+Average Bitrate                 : 0
+Video Frame Rate                : 25
+Matrix Structure                : 1 0 0 0 1 0 0 0 1
+Media Header Version            : 0
+Media Create Date               : 0000:00:00 00:00:00
+Media Modify Date               : 0000:00:00 00:00:00
+Media Time Scale                : 48000
+Media Duration                  : 0:00:46
+Media Language Code             : und
+Handler Description             : SoundHandler
+Balance                         : 0
+Audio Format                    : mp4a
+Audio Channels                 : 2
+Audio Bits Per Sample           : 16
+Audio Sample Rate               : 48000
+Handler Type                   : Metadata
+Handler Vendor ID               : Apple
+Encoder                         : Lavf62.12.102
+Media Data Size                 : 9809430
+Media Data Offset               : 36465
+Image Size                      : 1920x1080
+Megapixels                     : 2.1
+Avg Bitrate                     : 1.7 Mbps
+Rotation                        : 0</pre><p>Nothing useful was found here.</p>
+
+<h2>Finding the Embedded ELF</h2><p>Running <code>strings</code> gives us the next clue to finding the code:</p><pre>A video I leave for the fools who ascend,
+but films become fangs when the first bytes you bend.
+Strike the head from the reel, sixty-four runes overwrite,
+and the elf beneath wakes to greet you tonight.
+7f454c4602010100000000000000000002003e0001000000163ed60000000000de3d960000000000000000000000000000000000400038000100000000000000</pre><p><code>7f454c46</code> is the ELF magic header, meaning we have to restore the ELF file.</p><p>Let's decode the clue:</p><ol><li>“first bytes you bend” - modify the beginning of the file</li><li>“sixty-four runes overwrite” - replace the first 64 bytes</li><li>“the elf beneath” - the file contains an ELF executable</li></ol><p>The hexadecimal string that we found is exactly 64 bytes.</p>
+
+<h2>Restoring the ELF</h2><p>Let's write a Python script that creates a new copy with the modified bytes:</p><pre>from pathlib import Path
+
+source = Path("challenge-1794812965658.mp4")
+output = Path("/tmp/yeti")
+
+data = bytearray(source.read_bytes())
+
+marker = b"7f454c460201"
+start = data.find(marker)
+end = data.find(b"\n", start)
+
+if start == -1 or end == -1:
+    raise RuntimeError("Embedded ELF header not found")
+
+header = bytes.fromhex(data[start:end].decode())
+
+if len(header) != 64:
+    raise RuntimeError(f"Expected 64 bytes, got {len(header)}")
+
+data[:64] = header
+output.write_bytes(data)</pre><p>The ELF is a polyglot-style payload: the MP4 data remains after the first 64 bytes, while the patched header causes the Linux loader to treat the whole file as an executable.</p><pre>file yeti
+yeti: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, no section header</pre><pre>chmod +x yeti</pre>
+
+<h2>Running the Program</h2><p>Let's run the program and see what it does.</p><pre>./yeti</pre><!-- Image reference from supplied notes: yeti1.png --><img class="evidence-image" src="../writeups/box-office/yeti1.png" alt="Sokoban-style game screen"/>
+<p>It seems like a Sokoban-type game.</p>
+
+<h2>Sokoban Solution</h2><p>Here is the solution to the game:</p><pre>A↓ A← A← B→ D↑ D→ A← A↑ D→ A↑ A←
+C↓ C→ C→ C↑ A← A↑ D→ C↑ C→
+B→ B↓ B→ B→ B↑ B↑ B↑ C→
+D↑ C→ D→ C↑</pre><!-- Image reference from supplied notes: yeti2.png --><img class="evidence-image" src="../writeups/box-office/yeti2.png" alt="Completed Sokoban game screen"/>
+<p>Reading the row where the crates are, we get the code:</p><pre>BCA-BGHCD</pre>
+</div></div><p class="footer">pumkin / challenges</p>
+</div></main></body></html>
